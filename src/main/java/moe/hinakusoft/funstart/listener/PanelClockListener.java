@@ -535,7 +535,7 @@ public class PanelClockListener implements Listener {
                 player.closeInventory();
                 plugin.addPendingChatAction(player.getUniqueId(),
                     FunstartPlugin.PendingChatAction.Type.DISENCHANT_CONFIRM, null, 600L);
-                player.sendMessage("§c[驱魔] 请手持要输入 §ef §c继续");
+                player.sendMessage("§c[驱魔] 请手持要去驱魔的物品, 聊天框输入 §ef §c继续");
             }
             case 6 -> {
                 if (checkFeature(player, FeatureFlag.CLAIM)) ClaimGuiListener.openMain(player, plugin);
