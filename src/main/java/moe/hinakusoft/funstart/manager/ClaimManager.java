@@ -25,7 +25,6 @@ public class ClaimManager {
     private final Map<UUID, ClaimSessionData> claimSessions = new HashMap<>();
     private final Map<UUID, UUID> reclaimTargets = new HashMap<>();
     private Location spawnLocation;
-    private int spawnRadius = 350;
 
     private static final long CLAIM_SESSION_TIMEOUT = 600_000L; // 10 min
 
@@ -42,17 +41,19 @@ public class ClaimManager {
     public boolean isInSpawnProtection(Location loc) {
         if (spawnLocation == null || loc.getWorld() == null) return false;
         if (!loc.getWorld().equals(spawnLocation.getWorld())) return false;
+        ServerSettings ss = plugin.getServerSettings();
         int dx = Math.abs(loc.getBlockX() - spawnLocation.getBlockX());
         int dz = Math.abs(loc.getBlockZ() - spawnLocation.getBlockZ());
-        return dx <= spawnRadius && dz <= spawnRadius;
+        return dx <= ss.getSpawnRadiusX() && dz <= ss.getSpawnRadiusZ();
     }
 
     public boolean isInSpawnProtection(String worldName, int x, int y, int z) {
         if (spawnLocation == null) return false;
         if (!worldName.equals(spawnLocation.getWorld().getName())) return false;
+        ServerSettings ss = plugin.getServerSettings();
         int dx = Math.abs(x - spawnLocation.getBlockX());
         int dz = Math.abs(z - spawnLocation.getBlockZ());
-        return dx <= spawnRadius && dz <= spawnRadius;
+        return dx <= ss.getSpawnRadiusX() && dz <= ss.getSpawnRadiusZ();
     }
 
     // ---- Claim Queries ----
@@ -182,7 +183,7 @@ public class ClaimManager {
         }
     }
 
-    public int getSpawnRadius() { return spawnRadius; }
+    public int getSpawnRadius() { return Math.max(plugin.getServerSettings().getSpawnRadiusX(), plugin.getServerSettings().getSpawnRadiusZ()); }
 
     public List<ClaimRegion> getAllClaims() {
         return new ArrayList<>(claims);

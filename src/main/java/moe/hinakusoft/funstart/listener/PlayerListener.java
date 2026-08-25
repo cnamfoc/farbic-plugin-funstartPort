@@ -20,6 +20,10 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerLevelChangeEvent;
 
+import moe.hinakusoft.funstart.manager.OrePointConfig;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.ItemStack;
+
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -152,10 +156,14 @@ implements Listener {
         DailyTaskManager.incrementTask(data, 0, 1);
 
         if (ORES.contains(type)) {
-            int points = ThreadLocalRandom.current().nextInt(3);
-            if (points == 0) return;
+            ItemStack tool = player.getInventory().getItemInMainHand();
+            if (tool != null && tool.containsEnchantment(Enchantment.SILK_TOUCH)) return;
+            double base = OrePointConfig.getBasePoints(type);
+            if (base <= 0) return;
+            int fortuneLevel = tool != null ? tool.getEnchantmentLevel(Enchantment.FORTUNE) : 0;
+            double points = base * OrePointConfig.getFortuneMultiplier(fortuneLevel);
             data.addPoints(points);
-            player.sendMessage("§e[Funstart] §a挖矿获得 §e+" + points + " §a点");
+            player.sendMessage("§e[Funstart] §a挖矿获得 §e+" + PlayerData.fmt(points) + " §a点");
             return;
         }
 

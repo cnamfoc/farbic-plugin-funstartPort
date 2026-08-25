@@ -2,6 +2,7 @@ package moe.hinakusoft.funstart.listener;
 
 import moe.hinakusoft.funstart.FunstartPlugin;
 import moe.hinakusoft.funstart.manager.BlockUtils;
+import moe.hinakusoft.funstart.manager.OrePointConfig;
 import moe.hinakusoft.funstart.model.ClaimRegion;
 import moe.hinakusoft.funstart.model.CustomEnchantment;
 import moe.hinakusoft.funstart.model.PlayerData;
@@ -84,6 +85,11 @@ public class ChainListener implements Listener {
 
         List<Block> actuallyBroken = new ArrayList<>();
         int actualNonOre = 0;
+        double orePointsEarned = 0.0;
+        int fortuneLevel = tool.containsEnchantment(Enchantment.FORTUNE)
+            ? tool.getEnchantmentLevel(Enchantment.FORTUNE) : 0;
+        boolean hasSilkTouch = tool.containsEnchantment(Enchantment.SILK_TOUCH);
+        double fortuneMult = OrePointConfig.getFortuneMultiplier(fortuneLevel);
 
         for (Block block : toBreak) {
             // Skip protected blocks
@@ -106,12 +112,16 @@ public class ChainListener implements Listener {
             block.breakNaturally(tool);
             tool.damage(1, player);
 
-            if (wasOre && !tool.containsEnchantment(Enchantment.SILK_TOUCH)) {
+            if (wasOre && !hasSilkTouch) {
+                double base = OrePointConfig.getBasePoints(oreType);
+                if (base > 0) orePointsEarned += base * fortuneMult;
+
                 int minerLevel = EnchantGuiListener.getCustomLevel(tool, plugin, CustomEnchantment.MINER_AGILITY);
                 if (minerLevel > 0 && isPickaxeType(tool.getType()) && ThreadLocalRandom.current().nextInt(100) < Math.min(minerLevel * 8, 80)) {
                     block.setType(oreType);
                     block.breakNaturally(tool);
                     tool.damage(1, player);
+                    orePointsEarned += base * fortuneMult;
                 }
             }
         }
@@ -124,11 +134,20 @@ public class ChainListener implements Listener {
             }
         }
 
+        if (orePointsEarned > 0) {
+            data.addPoints(orePointsEarned);
+        }
+
         if (actualCost > 0) {
             data.deductPoints(actualCost);
-            player.sendMessage("§e[Funstart] §a连锁挖掘 §b" + actuallyBroken.size() + " §a个方块, 消耗 §e" + PlayerData.fmt(actualCost) + " §a点, 剩余 §e" + PlayerData.fmt(data.getPoints()) + " §a点");
+            String msg = "§e[Funstart] §a连锁挖掘 §b" + actuallyBroken.size() + " §a个方块, 消耗 §e" + PlayerData.fmt(actualCost) + " §a点";
+            if (orePointsEarned > 0) msg += ", 矿石获得 §e" + PlayerData.fmt(orePointsEarned) + " §a点";
+            msg += ", 剩余 §e" + PlayerData.fmt(data.getPoints()) + " §a点";
+            player.sendMessage(msg);
         } else {
-            player.sendMessage("§e[Funstart] §a连锁挖掘 §b" + actuallyBroken.size() + " §a个方块");
+            String msg = "§e[Funstart] §a连锁挖掘 §b" + actuallyBroken.size() + " §a个方块";
+            if (orePointsEarned > 0) msg += ", 矿石获得 §e" + PlayerData.fmt(orePointsEarned) + " §a点";
+            player.sendMessage(msg);
         }
     }
 

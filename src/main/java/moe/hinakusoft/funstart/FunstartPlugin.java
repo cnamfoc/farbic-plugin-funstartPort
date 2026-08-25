@@ -95,10 +95,12 @@ extends JavaPlugin implements Listener {
     private MultiThreadManager multiThreadManager;
     private RankManager rankManager;
     private RewardBagManager rewardBagManager;
+    private moe.hinakusoft.funstart.manager.ServerSettings serverSettings;
 
     public void onEnable() {
         saveDefaultConfig();
         this.featureConfig = new FeatureConfig(getDataFolder());
+        this.serverSettings = new moe.hinakusoft.funstart.manager.ServerSettings(getDataFolder());
         this.multiThreadManager = new MultiThreadManager(this, this.featureConfig);
         this.rankManager = new RankManager(this);
         this.playerDataManager = new PlayerDataManager(this);
@@ -142,6 +144,7 @@ extends JavaPlugin implements Listener {
         this.getServer().getPluginManager().registerEvents(new ClaimListener(this), this);
         this.getServer().getPluginManager().registerEvents(new ClaimGuiListener(this), this);
         this.getServer().getPluginManager().registerEvents(new moe.hinakusoft.funstart.listener.AdminGuiListener(this), this);
+        this.getServer().getPluginManager().registerEvents(new moe.hinakusoft.funstart.listener.ProtectionListener(this), this);
         this.getServer().getPluginManager().registerEvents(new moe.hinakusoft.funstart.listener.DataEditGuiListener(this), this);
         this.getServer().getPluginManager().registerEvents(new moe.hinakusoft.funstart.listener.NbtEditGuiListener(this), this);
         this.marketGuiListener = new moe.hinakusoft.funstart.listener.MarketGuiListener(this);
@@ -288,6 +291,10 @@ extends JavaPlugin implements Listener {
         return featureConfig;
     }
 
+    public moe.hinakusoft.funstart.manager.ServerSettings getServerSettings() {
+        return serverSettings;
+    }
+
     public MultiThreadManager getMultiThreadManager() {
         return multiThreadManager;
     }
@@ -371,6 +378,8 @@ extends JavaPlugin implements Listener {
                             case MARKET_BUY_QTY -> "购买数量输入";
                             case CHANGE_PASSWORD -> "修改密码";
                             case ADMIN_RESET_PASSWORD -> "重置密码";
+                            case ADMIN_SPAWN_RADIUS_X -> "出生点X半径输入";
+                            case ADMIN_SPAWN_RADIUS_Z -> "出生点Z半径输入";
                             case TPA_RESPONSE -> ""; // handled above
                         };
                         p.sendMessage("§c" + t + " 已超时");
@@ -635,7 +644,7 @@ extends JavaPlugin implements Listener {
     // ---- Pending chat action system ----
 
     public static class PendingChatAction {
-        public enum Type { ADD_WARP, TELEPORT_CONFIRM, SHARE_RESPONSE, DELETE_WARP, ALL_FIX_CONFIRM, BANK_TRANSFER, BANK_AMOUNT, TPA_RESPONSE, CLAIM_POSITION, ADD_TRUSTED, ENCHANT_CONFIRM, DISENCHANT_CONFIRM, DATA_EDIT_CONFIRM, NBT_EDIT_CONFIRM, NBT_ADD_KEY, NBT_ADD_VALUE, MARKET_LIST_QTY, MARKET_LIST_PRICE, MARKET_LIST_DURATION, MARKET_BUY_QTY, CHANGE_PASSWORD, ADMIN_RESET_PASSWORD }
+        public enum Type { ADD_WARP, TELEPORT_CONFIRM, SHARE_RESPONSE, DELETE_WARP, ALL_FIX_CONFIRM, BANK_TRANSFER, BANK_AMOUNT, TPA_RESPONSE, CLAIM_POSITION, ADD_TRUSTED, ENCHANT_CONFIRM, DISENCHANT_CONFIRM, DATA_EDIT_CONFIRM, NBT_EDIT_CONFIRM, NBT_ADD_KEY, NBT_ADD_VALUE, MARKET_LIST_QTY, MARKET_LIST_PRICE, MARKET_LIST_DURATION, MARKET_BUY_QTY, CHANGE_PASSWORD, ADMIN_RESET_PASSWORD, ADMIN_SPAWN_RADIUS_X, ADMIN_SPAWN_RADIUS_Z }
         public final Type type;
         public final Object data;
         public final long expireTime;

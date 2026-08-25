@@ -305,7 +305,7 @@ public class FswGuiListener implements Listener {
             return;
         }
         if (slot == 52) {
-            handleRandomTeleport(player);
+            handleRandomTeleport(player, plugin);
             return;
         }
         if (slot == 53) {
@@ -560,7 +560,7 @@ public class FswGuiListener implements Listener {
         return Math.max(1.0, from.distance(to) / 100.0);
     }
 
-    private void handleRandomTeleport(Player player) {
+    public static void handleRandomTeleport(Player player, FunstartPlugin plugin) {
         PlayerData data = plugin.getPlayerDataManager().getPlayerData(player);
         if (data.getPoints() < 10) {
             player.sendMessage("§c点数不足! 需要 §e10 §c点");
@@ -656,7 +656,7 @@ public class FswGuiListener implements Listener {
         });
     }
 
-    private int getSafeY(World world, int x, int z, int minY, int maxY) {
+    private static int getSafeY(World world, int x, int z, int minY, int maxY) {
         int y = world.getHighestBlockYAt(x, z);
         if (y < minY || y > maxY) return -1;
         if (world.getBlockAt(x, y + 1, z).getType().isSolid()) return -1;

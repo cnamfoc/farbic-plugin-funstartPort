@@ -309,7 +309,8 @@ public class CustomEnchantListener implements Listener {
     private void doExplosion(Player player, Projectile projectile, int level) {
         Location hitLoc = projectile.getLocation();
 
-        // Check per-claim explosive throw setting
+        if (!plugin.getServerSettings().isAllowExplosiveThrow()) return;
+
         var claim = plugin.getClaimManager().getClaimAt(hitLoc);
         if (claim != null && !claim.isAllowExplosiveThrow()) return;
 

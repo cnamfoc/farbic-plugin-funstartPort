@@ -8,6 +8,7 @@ import moe.hinakusoft.funstart.FunstartPlugin.PendingChatAction;
 import moe.hinakusoft.funstart.FunstartPlugin.TpaResponseData;
 import moe.hinakusoft.funstart.manager.BackTeleportUtil;
 import moe.hinakusoft.funstart.manager.TpaManager;
+import moe.hinakusoft.funstart.listener.FswGuiListener;
 import moe.hinakusoft.funstart.model.PlayerData;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -62,6 +63,10 @@ public class TpagGuiListener implements Listener {
 
         inv.setItem(48, makeItem(Material.DIRT, "§a§l回到主城",
             "§7传送至主城出生点", "§e消耗: 3 点"));
+
+        inv.setItem(50, makeItem(Material.COMPASS, "§5§l随机传送",
+            "§7消耗 §e10 §7点数",
+            "§a点击随机传送"));
 
         int pendingCount = plugin.getTpaManager().getRequestsByTarget(player.getUniqueId()).size();
         inv.setItem(49, makeItem(Material.BOOK, "§d§l待处理的请求",
@@ -139,6 +144,11 @@ public class TpagGuiListener implements Listener {
         }
         if (slot == 48) {
             handleBackworld(player);
+            return;
+        }
+        if (slot == 50) {
+            player.closeInventory();
+            FswGuiListener.handleRandomTeleport(player, plugin);
             return;
         }
         if (slot == 49) {

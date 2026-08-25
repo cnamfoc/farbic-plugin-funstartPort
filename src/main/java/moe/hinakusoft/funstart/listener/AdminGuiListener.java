@@ -64,6 +64,11 @@ public class AdminGuiListener implements Listener {
             "§7修改物品 NBT 标签",
             "§e点击后手持物品输入 §ef §e继续"));
 
+        inv.setItem(20, makeItem(Material.REPEATER, "§6§l服务器设置",
+            "§7出生点保护区 / 爆裂投掷",
+            "§7盔甲架 / 物品展示框 / 玩家无敌",
+            "§e点击打开设置"));
+
         inv.setItem(22, makeItem(Material.ENCHANTED_BOOK, "§c§l重置密码",
             "§7重置玩家账号密码",
             "§e选择玩家后输入新密码"));
@@ -180,7 +185,7 @@ public class AdminGuiListener implements Listener {
     // ---- Holder ----
 
     public static class AdminHolder implements InventoryHolder {
-        enum View { MAIN, KICK_SELECT, KICK_CONFIRM, GAMEMODE, FREE_WARP, TPA, TPAH, TPA_SILENT, TPAH_SILENT, CLAIM_LIST, CLAIM_DETAIL, PASSWORD_RESET }
+        enum View { MAIN, KICK_SELECT, KICK_CONFIRM, GAMEMODE, FREE_WARP, TPA, TPAH, TPA_SILENT, TPAH_SILENT, CLAIM_LIST, CLAIM_DETAIL, PASSWORD_RESET, SETTINGS }
 
         private final Player player;
         private final View view;
@@ -229,6 +234,7 @@ public class AdminGuiListener implements Listener {
             case CLAIM_LIST -> handleClaimListClick(player, slot, holder);
             case CLAIM_DETAIL -> handleClaimDetailClick(player, slot, holder);
             case PASSWORD_RESET -> handlePasswordResetClick(player, slot, event);
+            case SETTINGS -> handleSettingsClick(player, slot);
         }
     }
 
@@ -267,6 +273,7 @@ public class AdminGuiListener implements Listener {
                     FunstartPlugin.PendingChatAction.Type.NBT_EDIT_CONFIRM, null, 600L);
                 player.sendMessage("§b[NBT修改] §7请手持要修改的物品, 输入 §ef §7继续");
             }
+            case 20 -> openSettings(player, plugin);
             case 22 -> openPasswordResetSelect(player, plugin);
             case 26 -> player.closeInventory();
         }
@@ -517,6 +524,77 @@ public class AdminGuiListener implements Listener {
             FunstartPlugin.PendingChatAction.Type.ADMIN_RESET_PASSWORD,
             target.getUniqueId(), 600L);
         player.sendMessage("§c[管理] §e请输入 " + targetName + " §e的新密码 (至少4位):");
+    }
+
+    // ---- Settings ----
+
+    private static void openSettings(Player player, FunstartPlugin plugin) {
+        Inventory inv = Bukkit.createInventory(new AdminHolder(player, AdminHolder.View.SETTINGS), 27, "§6§l服务器设置");
+        moe.hinakusoft.funstart.manager.ServerSettings ss = plugin.getServerSettings();
+
+        inv.setItem(10, makeItem(Material.COMPASS, "§e出生点X半径: §b" + ss.getSpawnRadiusX(),
+            "§7当前X方向半径为 ±" + ss.getSpawnRadiusX() + " 格",
+            "§a点击后在聊天框输入新数值"));
+        inv.setItem(11, makeItem(Material.COMPASS, "§e出生点Z半径: §b" + ss.getSpawnRadiusZ(),
+            "§7当前Z方向半径为 ±" + ss.getSpawnRadiusZ() + " 格",
+            "§a点击后在聊天框输入新数值"));
+        inv.setItem(12, makeItem(Material.REDSTONE, "§c§l重置为默认 ±360",
+            "§7将X和Z半径都重置为 §e360"));
+
+        inv.setItem(19, makeItem(ss.isAllowExplosiveThrow() ? Material.GREEN_CONCRETE : Material.RED_CONCRETE,
+            ss.isAllowExplosiveThrow() ? "§a§l爆裂投掷: 允许" : "§c§l爆裂投掷: 禁止",
+            "§7点击切换全局爆裂投掷是否生效"));
+        inv.setItem(20, makeItem(ss.isArmorStandsProtected() ? Material.RED_CONCRETE : Material.GREEN_CONCRETE,
+            ss.isArmorStandsProtected() ? "§c§l盔甲架: 受保护" : "§a§l盔甲架: 可破坏",
+            "§7点击切换盔甲架是否被保护"));
+        inv.setItem(21, makeItem(ss.isItemFramesProtected() ? Material.RED_CONCRETE : Material.GREEN_CONCRETE,
+            ss.isItemFramesProtected() ? "§c§l物品展示框: 受保护" : "§a§l物品展示框: 可破坏",
+            "§7点击切换物品展示框是否被保护"));
+
+        inv.setItem(26, makeItem(Material.BARRIER, "§c返回"));
+
+        player.openInventory(inv);
+    }
+
+    private void handleSettingsClick(Player player, int slot) {
+        moe.hinakusoft.funstart.manager.ServerSettings ss = plugin.getServerSettings();
+
+        switch (slot) {
+            case 10 -> {
+                player.closeInventory();
+                plugin.addPendingChatAction(player.getUniqueId(),
+                    FunstartPlugin.PendingChatAction.Type.ADMIN_SPAWN_RADIUS_X, null, 600L);
+                player.sendMessage("§6[设置] §e请输入新的出生点X半径 (正整数, 当前: §b" + ss.getSpawnRadiusX() + "§e):");
+            }
+            case 11 -> {
+                player.closeInventory();
+                plugin.addPendingChatAction(player.getUniqueId(),
+                    FunstartPlugin.PendingChatAction.Type.ADMIN_SPAWN_RADIUS_Z, null, 600L);
+                player.sendMessage("§6[设置] §e请输入新的出生点Z半径 (正整数, 当前: §b" + ss.getSpawnRadiusZ() + "§e):");
+            }
+            case 12 -> {
+                ss.resetSpawnRadius();
+                player.sendMessage("§6[设置] §a出生点保护区已重置为 §e±360 §a格");
+                plugin.getLogger().info("[Admin] " + player.getName() + " 重置出生点保护区为 ±360");
+                openSettings(player, plugin);
+            }
+            case 19 -> {
+                ss.setAllowExplosiveThrow(!ss.isAllowExplosiveThrow());
+                player.sendMessage("§6[设置] §a爆裂投掷已设为: §e" + (ss.isAllowExplosiveThrow() ? "允许" : "禁止"));
+                openSettings(player, plugin);
+            }
+            case 20 -> {
+                ss.setArmorStandsProtected(!ss.isArmorStandsProtected());
+                player.sendMessage("§6[设置] §a盔甲架保护已设为: §e" + (ss.isArmorStandsProtected() ? "受保护" : "可破坏"));
+                openSettings(player, plugin);
+            }
+            case 21 -> {
+                ss.setItemFramesProtected(!ss.isItemFramesProtected());
+                player.sendMessage("§6[设置] §a物品展示框保护已设为: §e" + (ss.isItemFramesProtected() ? "受保护" : "可破坏"));
+                openSettings(player, plugin);
+            }
+            case 26 -> openMain(player, plugin);
+        }
     }
 
     // ---- Helpers ----

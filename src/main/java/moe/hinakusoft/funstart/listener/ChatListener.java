@@ -438,6 +438,36 @@ public class ChatListener implements Listener {
                     }
                 });
             }
+            case ADMIN_SPAWN_RADIUS_X -> {
+                int val;
+                try {
+                    val = Integer.parseInt(msg);
+                    if (val < 0) throw new NumberFormatException();
+                } catch (NumberFormatException e) {
+                    player.sendMessage("§c请输入一个非负整数");
+                    return;
+                }
+                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    plugin.getServerSettings().setSpawnRadiusX(val);
+                    player.sendMessage("§6[设置] §a出生点X半径已设为 §e" + val + " §a格");
+                    plugin.getLogger().info("[Admin] " + player.getName() + " 设置出生点X半径为 " + val);
+                });
+            }
+            case ADMIN_SPAWN_RADIUS_Z -> {
+                int val;
+                try {
+                    val = Integer.parseInt(msg);
+                    if (val < 0) throw new NumberFormatException();
+                } catch (NumberFormatException e) {
+                    player.sendMessage("§c请输入一个非负整数");
+                    return;
+                }
+                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    plugin.getServerSettings().setSpawnRadiusZ(val);
+                    player.sendMessage("§6[设置] §a出生点Z半径已设为 §e" + val + " §a格");
+                    plugin.getLogger().info("[Admin] " + player.getName() + " 设置出生点Z半径为 " + val);
+                });
+            }
             default -> {}
         }
         }
