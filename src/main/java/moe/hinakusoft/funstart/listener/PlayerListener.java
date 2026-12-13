@@ -72,6 +72,25 @@ public final class PlayerListener {
 		player.sendSystemMessage(Text.legacy("\u00a7e[Funstart] \u00a7a\u6b22\u8fce\u56de\u6765! \u4f60\u7684\u70b9\u6570: \u00a7b" + PlayerData.fmt(data.getPoints())));
 		player.sendSystemMessage(Text.legacy("\u00a77\u53f3\u952e\u9762\u677f\u949f\u6253\u5f00\u529f\u80fd\u9762\u677f, \u8f93\u5165 \u00a7e/fstget \u00a77\u83b7\u53d6\u9762\u677f\u949f"));
 
+		if (!data.hasPanelClock()) {
+			boolean hasSlot = false;
+			var inventory = player.getInventory();
+			for (int i = 0; i < 36; i++) {
+				if (inventory.getItem(i).isEmpty()) {
+					hasSlot = true;
+					break;
+				}
+			}
+			if (hasSlot) {
+				inventory.add(PanelGui.createPanelClock());
+				data.setHasPanelClock(true);
+				mod.getPlayerDataManager().save(player);
+				player.sendSystemMessage(Text.legacy("\u00a7e[Funstart] \u00a7a\u5df2\u53d1\u653e\u9762\u677f\u949f, \u53f3\u952e\u6253\u5f00\u529f\u80fd\u9762\u677f"));
+			} else {
+				player.sendSystemMessage(Text.legacy("\u00a7e[Funstart] \u00a7c\u80cc\u5305\u5df2\u6ee1, \u4e0b\u6b21\u8fdb\u670d\u518d\u7ed9\u4f60~"));
+			}
+		}
+
 		SESSIONS.put(player.getUUID(), new Session(System.currentTimeMillis(), player.position()));
 		LAST_LEVELS.put(player.getUUID(), player.experienceLevel);
 		STAT_BASELINES.put(player.getUUID(), currentStats(player));

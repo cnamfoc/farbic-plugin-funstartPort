@@ -10,6 +10,7 @@ import moe.hinakusoft.funstart.listener.ChatListener;
 import moe.hinakusoft.funstart.listener.ClaimListener;
 import moe.hinakusoft.funstart.listener.CustomEnchantListener;
 import moe.hinakusoft.funstart.listener.MarketGui;
+import moe.hinakusoft.funstart.listener.PanelGui;
 import moe.hinakusoft.funstart.listener.HarvestListener;
 import moe.hinakusoft.funstart.listener.PlayerListener;
 import moe.hinakusoft.funstart.listener.ProtectionListener;
@@ -20,6 +21,7 @@ import moe.hinakusoft.funstart.manager.FeatureConfig;
 import moe.hinakusoft.funstart.manager.MarketManager;
 import moe.hinakusoft.funstart.manager.PlayerDataManager;
 import moe.hinakusoft.funstart.manager.RankManager;
+import moe.hinakusoft.funstart.manager.RewardBagManager;
 import moe.hinakusoft.funstart.manager.ServerSettings;
 import moe.hinakusoft.funstart.manager.ShikiMessages;
 import moe.hinakusoft.funstart.manager.TpaManager;
@@ -60,6 +62,7 @@ public class FunstartMod implements ModInitializer {
 	private RankManager rankManager;
 	private FSTActionBar actionBar;
 	private MarketManager marketManager;
+	private RewardBagManager rewardBagManager;
 	private TpaManager tpaManager;
 	private WarpManager warpManager;
 	private ClaimManager claimManager;
@@ -92,6 +95,7 @@ public class FunstartMod implements ModInitializer {
 		rankManager = new RankManager(baseDirectory);
 		actionBar = new FSTActionBar();
 		marketManager = new MarketManager(dataDirectory());
+		rewardBagManager = new RewardBagManager(dataDirectory());
 		tpaManager = new TpaManager();
 		warpManager = new WarpManager(dataDirectory());
 		claimManager = new ClaimManager(dataDirectory());
@@ -109,6 +113,7 @@ public class FunstartMod implements ModInitializer {
 		ServerTickEvents.END_SERVER_TICK.register(TickScheduler::tick);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, srv) -> PlayerListener.onJoin(handler.getPlayer()));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, srv) -> onDisconnect(handler.getPlayer()));
+		PanelGui.registerEvents();
 		FSTFood.registerEvents();
 		ClaimListener.registerEvents();
 		ProtectionListener.registerEvents();
@@ -272,6 +277,10 @@ public class FunstartMod implements ModInitializer {
 
 	public MarketManager getMarketManager() {
 		return marketManager;
+	}
+
+	public RewardBagManager getRewardBagManager() {
+		return rewardBagManager;
 	}
 
 	public TpaManager getTpaManager() {

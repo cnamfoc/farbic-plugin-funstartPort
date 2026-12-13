@@ -497,6 +497,11 @@ public final class EnchantGui {
 		return holder.unwrapKey().map(key -> key.identifier().getPath()).orElse("enchantment");
 	}
 
+	public static String name(Holder<Enchantment> holder) {
+		String id = holder.unwrapKey().map(key -> key.identifier().getPath()).orElse("");
+		return enchantName(holder.value(), id);
+	}
+
 	private static String enchantName(Enchantment enchantment, String id) {
 		return switch (id) {
 			case "protection" -> "\u4fdd\u62a4";
