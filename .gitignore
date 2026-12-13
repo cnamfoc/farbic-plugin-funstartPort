@@ -3,5 +3,8 @@
 *.log
 *.tmp
 *.DS_Store
-target/
+.gradle/
+build/
+run/
+out/
 *.class

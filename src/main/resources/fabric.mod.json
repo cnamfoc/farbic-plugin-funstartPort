@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"id": "funstart",
+	"version": "${version}",
+	"name": "Funstart",
+	"description": "A server-side Fabric mod providing economy, claims, warps, tpa, custom enchanting, market and quality-of-life features.",
+	"authors": [
+		"WuroZaye",
+		"Funstart contributors"
+	],
+	"contact": {
+		"homepage": "https://github.com/cnamfoc/farbic-plugin-funstartPort",
+		"sources": "https://github.com/cnamfoc/farbic-plugin-funstartPort"
+	},
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"moe.hinakusoft.funstart.FunstartMod"
+		]
+	},
+	"mixins": [
+		"funstart.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
