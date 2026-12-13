@@ -1,6 +1,11 @@
 package moe.hinakusoft.funstart;
 
 import moe.hinakusoft.funstart.listener.ChainListener;
+import moe.hinakusoft.funstart.custom.CustomItemManager;
+import moe.hinakusoft.funstart.custom.FSTFood;
+import moe.hinakusoft.funstart.custom.handler.CandyFood;
+import moe.hinakusoft.funstart.custom.handler.DefaultFood;
+import moe.hinakusoft.funstart.custom.handler.MeatStewFood;
 import moe.hinakusoft.funstart.listener.ChatListener;
 import moe.hinakusoft.funstart.listener.ClaimListener;
 import moe.hinakusoft.funstart.listener.HarvestListener;
@@ -55,6 +60,8 @@ public class FunstartMod implements ModInitializer {
 	private WarpManager warpManager;
 	private ClaimManager claimManager;
 	private ClaimParticleManager claimParticleManager;
+	private CustomItemManager customItemManager;
+	private FSTFood fstFood;
 
 	private final Map<UUID, PendingChatAction> pendingChatActions = new ConcurrentHashMap<>();
 	private final Map<UUID, PendingWarp> pendingWarps = new ConcurrentHashMap<>();
@@ -85,11 +92,19 @@ public class FunstartMod implements ModInitializer {
 		claimManager = new ClaimManager(dataDirectory());
 		claimParticleManager = new ClaimParticleManager();
 
+		customItemManager = new CustomItemManager();
+		fstFood = new FSTFood();
+		fstFood.setDefaultHandler(new DefaultFood());
+		fstFood.registerHandler(new CandyFood());
+		fstFood.registerHandler(new MeatStewFood());
+		customItemManager.register(fstFood);
+
 		ServerLifecycleEvents.SERVER_STARTING.register(this::onServerStarting);
 		ServerLifecycleEvents.SERVER_STOPPING.register(this::onServerStopping);
 		ServerTickEvents.END_SERVER_TICK.register(TickScheduler::tick);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, srv) -> PlayerListener.onJoin(handler.getPlayer()));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, srv) -> onDisconnect(handler.getPlayer()));
+		FSTFood.registerEvents();
 		ClaimListener.registerEvents();
 		ProtectionListener.registerEvents();
 		ChainListener.registerEvents();
@@ -106,6 +121,7 @@ public class FunstartMod implements ModInitializer {
 		actionBar.start();
 		warpManager.startCleanup();
 		claimParticleManager.start();
+		customItemManager.start();
 		ClaimListener.startTasks();
 		PlayerListener.startTasks();
 	}
@@ -258,6 +274,14 @@ public class FunstartMod implements ModInitializer {
 
 	public ClaimParticleManager getClaimParticleManager() {
 		return claimParticleManager;
+	}
+
+	public FSTFood getFstFood() {
+		return fstFood;
+	}
+
+	public CustomItemManager getCustomItemManager() {
+		return customItemManager;
 	}
 
 	public Map<UUID, PendingWarp> getPendingWarps() {

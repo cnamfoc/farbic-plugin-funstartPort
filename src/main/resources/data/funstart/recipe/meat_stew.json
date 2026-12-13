@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AC",
+    "BD"
+  ],
+  "key": {
+    "A": "minecraft:beef",
+    "B": "minecraft:chicken",
+    "C": "minecraft:mutton",
+    "D": "minecraft:porkchop"
+  },
+  "result": {
+    "id": "minecraft:rabbit_stew",
+    "components": {
+      "minecraft:custom_name": {
+        "text": "\u8089\u7c7b\u6742\u7096",
+        "color": "gold",
+        "bold": true
+      },
+      "minecraft:lore": [
+        {
+          "text": "\u7531\u591a\u79cd\u8089\u7c7b\u71ac\u5236\u800c\u6210",
+          "color": "gray"
+        },
+        {
+          "text": "\u98df\u7528\u540e: \u6297\u6027\u63d0\u5347 II (20s)",
+          "color": "gray"
+        },
+        {
+          "text": "\u901f\u5ea6 I (5s)",
+          "color": "gray"
+        },
+        {
+          "text": "\u6062\u590d 16 \u9971\u98df\u5ea6",
+          "color": "gray"
+        }
+      ],
+      "minecraft:custom_data": {
+        "funstart:fst_food": true,
+        "funstart:fst_food_type": "stew"
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AB",
+    "BA"
+  ],
+  "key": {
+    "A": "minecraft:spider_eye",
+    "B": "minecraft:fermented_spider_eye"
+  },
+  "result": {
+    "id": "minecraft:spider_eye",
+    "count": 4,
+    "components": {
+      "minecraft:custom_name": {
+        "text": "\u7cd6",
+        "color": "green"
+      },
+      "minecraft:lore": [
+        {
+          "text": "\u8fd9\u662f\u4e00\u9897\u666e\u901a\u7684\u7cd6"
+        }
+      ],
+      "minecraft:enchantments": {
+        "levels": {
+          "minecraft:mending": 1
+        }
+      },
+      "minecraft:custom_data": {
+        "funstart:fst_food": true,
+        "funstart:fst_food_type": "candy"
+      }
+    }
+  }
+}
