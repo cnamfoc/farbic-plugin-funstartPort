@@ -1,7 +1,9 @@
 package moe.hinakusoft.funstart;
 
+import moe.hinakusoft.funstart.listener.ChainListener;
 import moe.hinakusoft.funstart.listener.ChatListener;
 import moe.hinakusoft.funstart.listener.ClaimListener;
+import moe.hinakusoft.funstart.listener.HarvestListener;
 import moe.hinakusoft.funstart.listener.PlayerListener;
 import moe.hinakusoft.funstart.listener.ProtectionListener;
 import moe.hinakusoft.funstart.manager.ClaimManager;
@@ -90,6 +92,8 @@ public class FunstartMod implements ModInitializer {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, srv) -> onDisconnect(handler.getPlayer()));
 		ClaimListener.registerEvents();
 		ProtectionListener.registerEvents();
+		ChainListener.registerEvents();
+		HarvestListener.registerEvents();
 		PlayerListener.registerEvents();
 		ChatListener.registerEvents();
 
