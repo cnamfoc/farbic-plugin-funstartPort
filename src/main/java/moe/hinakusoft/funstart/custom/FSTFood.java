@@ -60,8 +60,13 @@ public class FSTFood extends CustomItem {
 			return;
 		}
 		String type = ItemUtil.getCustomString(item, TYPE_KEY, "food");
-		ChargeData data = charging.computeIfAbsent(player.getUUID(), ignored -> new ChargeData(type,
-			handlers.containsKey(type) ? handlers.get(type).getChargeTicks() : 50));
+		long now = System.currentTimeMillis();
+		ChargeData data = charging.get(player.getUUID());
+		if (data == null || !data.type.equals(type) || now - data.lastSeen > 250L) {
+			data = new ChargeData(type, handlers.containsKey(type) ? handlers.get(type).getChargeTicks() : 50);
+			charging.put(player.getUUID(), data);
+		}
+		data.lastSeen = now;
 		data.ticks++;
 		int progress = Math.min(data.ticks * 100 / Math.max(1, data.maxTicks), 100);
 		player.sendOverlayMessage(Text.legacy("\u00a76\u98df\u7528" + stripColor(item.getHoverName().getString())
@@ -114,6 +119,7 @@ public class FSTFood extends CustomItem {
 		private final String type;
 		private final int maxTicks;
 		private int ticks;
+		private long lastSeen = System.currentTimeMillis();
 
 		private ChargeData(String type, int maxTicks) {
 			this.type = type;

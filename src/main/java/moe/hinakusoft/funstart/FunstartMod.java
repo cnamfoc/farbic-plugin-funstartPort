@@ -11,6 +11,7 @@ import moe.hinakusoft.funstart.listener.ClaimListener;
 import moe.hinakusoft.funstart.listener.CustomEnchantListener;
 import moe.hinakusoft.funstart.listener.MarketGui;
 import moe.hinakusoft.funstart.listener.PanelGui;
+import moe.hinakusoft.funstart.listener.PrankGui;
 import moe.hinakusoft.funstart.listener.HarvestListener;
 import moe.hinakusoft.funstart.listener.PlayerListener;
 import moe.hinakusoft.funstart.listener.ProtectionListener;
@@ -21,6 +22,7 @@ import moe.hinakusoft.funstart.manager.FeatureConfig;
 import moe.hinakusoft.funstart.manager.MarketManager;
 import moe.hinakusoft.funstart.manager.PlayerDataManager;
 import moe.hinakusoft.funstart.manager.RankManager;
+import moe.hinakusoft.funstart.manager.RestApiServer;
 import moe.hinakusoft.funstart.manager.RewardBagManager;
 import moe.hinakusoft.funstart.manager.ServerSettings;
 import moe.hinakusoft.funstart.manager.ShikiMessages;
@@ -69,6 +71,7 @@ public class FunstartMod implements ModInitializer {
 	private ClaimParticleManager claimParticleManager;
 	private CustomItemManager customItemManager;
 	private FSTFood fstFood;
+	private RestApiServer restApiServer;
 
 	private final Map<UUID, PendingChatAction> pendingChatActions = new ConcurrentHashMap<>();
 	private final Map<UUID, PendingWarp> pendingWarps = new ConcurrentHashMap<>();
@@ -107,6 +110,7 @@ public class FunstartMod implements ModInitializer {
 		fstFood.registerHandler(new CandyFood());
 		fstFood.registerHandler(new MeatStewFood());
 		customItemManager.register(fstFood);
+		moe.hinakusoft.funstart.api.FunstartAPI.init(this);
 
 		ServerLifecycleEvents.SERVER_STARTING.register(this::onServerStarting);
 		ServerLifecycleEvents.SERVER_STOPPING.register(this::onServerStopping);
@@ -138,9 +142,20 @@ public class FunstartMod implements ModInitializer {
 		ClaimListener.startTasks();
 		PlayerListener.startTasks();
 		CustomEnchantListener.startTasks();
+		PrankGui.startTasks();
+		try {
+			restApiServer = new RestApiServer(this, 29966);
+			restApiServer.start();
+		} catch (Exception e) {
+			LOGGER.warn("Unable to start REST API", e);
+		}
 	}
 
 	private void onServerStopping(MinecraftServer minecraftServer) {
+		if (restApiServer != null) {
+			restApiServer.stop();
+			restApiServer = null;
+		}
 		playerDataManager.saveAll();
 		rankManager.saveAll();
 		claimManager.save();
@@ -157,6 +172,7 @@ public class FunstartMod implements ModInitializer {
 		pendingWarps.remove(player.getUUID());
 		ClaimListener.onQuit(player.getUUID());
 		MarketGui.cleanup(player.getUUID());
+		PrankGui.cleanup(player.getUUID());
 		UUID uuid = player.getUUID();
 		for (TpaManager.TpaRequest request : tpaManager.onQuit(player)) {
 			UUID other = request.getRequester().equals(uuid) ? request.getTarget() : request.getRequester();
@@ -281,6 +297,10 @@ public class FunstartMod implements ModInitializer {
 
 	public RewardBagManager getRewardBagManager() {
 		return rewardBagManager;
+	}
+
+	public org.slf4j.Logger getLogger() {
+		return LOGGER;
 	}
 
 	public TpaManager getTpaManager() {

@@ -8,3 +8,4 @@ build/
 run/
 out/
 *.class
+run-console.txt
