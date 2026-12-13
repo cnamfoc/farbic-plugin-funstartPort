@@ -192,6 +192,8 @@ public final class EnchantGui {
 			if (current + 1 < totalPages) {
 				set(50, ItemUtil.named(Items.ARROW, "\u00a7a\u4e0b\u4e00\u9875"));
 			}
+			set(51, ItemUtil.named(Items.GRINDSTONE, "\u00a78\u964d\u7ea7\u81ea\u5b9a\u4e49\u9644\u9b54",
+				"\u00a77\u6253\u5f00\u81ea\u5b9a\u4e49\u9644\u9b54\u964d\u7ea7\u754c\u9762", "\u00a77\u6d88\u8017: \u7b49\u7ea7\u00d75\u70b9"));
 			set(53, ItemUtil.named(Items.STRUCTURE_VOID, "\u00a7e\u8fd4\u56de\u6750\u6599\u9009\u62e9"));
 			fillEmpty(button(" "));
 		}
@@ -210,6 +212,10 @@ public final class EnchantGui {
 			}
 			if (slot == 50) {
 				openEnchant(player, material, current + 1);
+				return;
+			}
+			if (slot == 51) {
+				EnchantDowngradeGui.open(player);
 				return;
 			}
 			if (slot == 53) {

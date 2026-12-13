@@ -137,6 +137,8 @@ public final class ChainListener {
 							orePoints += base * multiplier;
 						}
 						spawnExtraDrops(serverLevel, pos, drops);
+						tool.hurtAndBreak(1, serverLevel, player, stack -> {
+						});
 					}
 				}
 			}

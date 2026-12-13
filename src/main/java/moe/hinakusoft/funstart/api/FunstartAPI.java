@@ -1,6 +1,7 @@
 package moe.hinakusoft.funstart.api;
 
 import moe.hinakusoft.funstart.FunstartMod;
+import moe.hinakusoft.funstart.custom.CustomItem;
 import moe.hinakusoft.funstart.custom.CustomItemManager;
 import moe.hinakusoft.funstart.custom.FSTFood;
 import moe.hinakusoft.funstart.manager.ClaimManager;
@@ -84,5 +85,9 @@ public final class FunstartAPI {
 
 	public static boolean isFSTFood(ItemStack item) {
 		return mod.getFstFood().isItem(item);
+	}
+
+	public static void registerCustomItem(CustomItem item) {
+		mod.getCustomItemManager().register(item);
 	}
 }

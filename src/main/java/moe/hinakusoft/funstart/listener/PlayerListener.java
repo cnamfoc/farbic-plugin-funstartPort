@@ -181,6 +181,8 @@ public final class PlayerListener {
 					pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop.copy());
 				serverLevel.addFreshEntity(entity);
 			}
+			tool.hurtAndBreak(1, serverLevel, player, stack -> {
+			});
 			mod.getActionBar().add(player, "\u00a75[\u77ff\u5de5\u4e4b\u654f] \u00a7a\u53cc\u500d\u89e6\u53d1!");
 		}
 		return true;
