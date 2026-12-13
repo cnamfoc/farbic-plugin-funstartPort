@@ -9,6 +9,7 @@ import moe.hinakusoft.funstart.custom.handler.MeatStewFood;
 import moe.hinakusoft.funstart.listener.ChatListener;
 import moe.hinakusoft.funstart.listener.ClaimListener;
 import moe.hinakusoft.funstart.listener.CustomEnchantListener;
+import moe.hinakusoft.funstart.listener.MarketGui;
 import moe.hinakusoft.funstart.listener.HarvestListener;
 import moe.hinakusoft.funstart.listener.PlayerListener;
 import moe.hinakusoft.funstart.listener.ProtectionListener;
@@ -16,6 +17,7 @@ import moe.hinakusoft.funstart.manager.ClaimManager;
 import moe.hinakusoft.funstart.manager.ClaimParticleManager;
 import moe.hinakusoft.funstart.manager.FSTActionBar;
 import moe.hinakusoft.funstart.manager.FeatureConfig;
+import moe.hinakusoft.funstart.manager.MarketManager;
 import moe.hinakusoft.funstart.manager.PlayerDataManager;
 import moe.hinakusoft.funstart.manager.RankManager;
 import moe.hinakusoft.funstart.manager.ServerSettings;
@@ -57,6 +59,7 @@ public class FunstartMod implements ModInitializer {
 	private PlayerDataManager playerDataManager;
 	private RankManager rankManager;
 	private FSTActionBar actionBar;
+	private MarketManager marketManager;
 	private TpaManager tpaManager;
 	private WarpManager warpManager;
 	private ClaimManager claimManager;
@@ -88,6 +91,7 @@ public class FunstartMod implements ModInitializer {
 		playerDataManager = new PlayerDataManager(dataDirectory());
 		rankManager = new RankManager(baseDirectory);
 		actionBar = new FSTActionBar();
+		marketManager = new MarketManager(dataDirectory());
 		tpaManager = new TpaManager();
 		warpManager = new WarpManager(dataDirectory());
 		claimManager = new ClaimManager(dataDirectory());
@@ -113,6 +117,7 @@ public class FunstartMod implements ModInitializer {
 		PlayerListener.registerEvents();
 		CustomEnchantListener.registerEvents();
 		ChatListener.registerEvents();
+		CommandRegistry.register();
 
 		LOGGER.info("Funstart initialized (target Minecraft 26.3)");
 	}
@@ -124,6 +129,7 @@ public class FunstartMod implements ModInitializer {
 		warpManager.startCleanup();
 		claimParticleManager.start();
 		customItemManager.start();
+		TickScheduler.runTimer(6000L, marketManager::tickRestocks);
 		ClaimListener.startTasks();
 		PlayerListener.startTasks();
 		CustomEnchantListener.startTasks();
@@ -145,6 +151,7 @@ public class FunstartMod implements ModInitializer {
 		removePendingChatAction(player.getUUID());
 		pendingWarps.remove(player.getUUID());
 		ClaimListener.onQuit(player.getUUID());
+		MarketGui.cleanup(player.getUUID());
 		UUID uuid = player.getUUID();
 		for (TpaManager.TpaRequest request : tpaManager.onQuit(player)) {
 			UUID other = request.getRequester().equals(uuid) ? request.getTarget() : request.getRequester();
@@ -261,6 +268,10 @@ public class FunstartMod implements ModInitializer {
 
 	public FSTActionBar getActionBar() {
 		return actionBar;
+	}
+
+	public MarketManager getMarketManager() {
+		return marketManager;
 	}
 
 	public TpaManager getTpaManager() {
