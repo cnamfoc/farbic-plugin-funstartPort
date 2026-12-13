@@ -8,6 +8,7 @@ import moe.hinakusoft.funstart.custom.handler.DefaultFood;
 import moe.hinakusoft.funstart.custom.handler.MeatStewFood;
 import moe.hinakusoft.funstart.listener.ChatListener;
 import moe.hinakusoft.funstart.listener.ClaimListener;
+import moe.hinakusoft.funstart.listener.CustomEnchantListener;
 import moe.hinakusoft.funstart.listener.HarvestListener;
 import moe.hinakusoft.funstart.listener.PlayerListener;
 import moe.hinakusoft.funstart.listener.ProtectionListener;
@@ -110,6 +111,7 @@ public class FunstartMod implements ModInitializer {
 		ChainListener.registerEvents();
 		HarvestListener.registerEvents();
 		PlayerListener.registerEvents();
+		CustomEnchantListener.registerEvents();
 		ChatListener.registerEvents();
 
 		LOGGER.info("Funstart initialized (target Minecraft 26.3)");
@@ -124,6 +126,7 @@ public class FunstartMod implements ModInitializer {
 		customItemManager.start();
 		ClaimListener.startTasks();
 		PlayerListener.startTasks();
+		CustomEnchantListener.startTasks();
 	}
 
 	private void onServerStopping(MinecraftServer minecraftServer) {

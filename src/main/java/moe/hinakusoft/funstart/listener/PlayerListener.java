@@ -3,6 +3,8 @@ package moe.hinakusoft.funstart.listener;
 import moe.hinakusoft.funstart.FunstartMod;
 import moe.hinakusoft.funstart.manager.DailyTaskManager;
 import moe.hinakusoft.funstart.manager.OrePointConfig;
+import moe.hinakusoft.funstart.model.CustomEnchantment;
+import moe.hinakusoft.funstart.util.CustomEnchants;
 import moe.hinakusoft.funstart.model.PlayerData;
 import moe.hinakusoft.funstart.util.Text;
 import moe.hinakusoft.funstart.util.TickScheduler;
@@ -127,6 +129,9 @@ public final class PlayerListener {
 		if (!(rawPlayer instanceof ServerPlayer player)) {
 			return true;
 		}
+		if (!(level instanceof ServerLevel serverLevel)) {
+			return true;
+		}
 		FunstartMod mod = FunstartMod.getInstance();
 		PlayerData data = mod.getPlayerDataManager().get(player);
 		DailyTaskManager.incrementTask(data, 0, 1);
@@ -147,6 +152,17 @@ public final class PlayerListener {
 		if (points > 0) {
 			data.addPoints(points);
 			player.sendSystemMessage(Text.legacy("\u00a7e[Funstart] \u00a7a\u6316\u77ff\u83b7\u5f97 \u00a7e+" + PlayerData.fmt(points) + " \u00a7a\u70b9"));
+		}
+		int miner = CustomEnchants.getHighestLevel(player, CustomEnchantment.MINER_AGILITY);
+		if (miner > 0 && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(tool.getItem()).getPath().contains("pickaxe")
+			&& ThreadLocalRandom.current().nextInt(100) < Math.min(miner * 8, 80)) {
+			var drops = net.minecraft.world.level.block.Block.getDrops(state, serverLevel, pos, blockEntity, player, tool);
+			for (ItemStack drop : drops) {
+				net.minecraft.world.entity.item.ItemEntity entity = new net.minecraft.world.entity.item.ItemEntity(serverLevel,
+					pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop.copy());
+				serverLevel.addFreshEntity(entity);
+			}
+			mod.getActionBar().add(player, "\u00a75[\u77ff\u5de5\u4e4b\u654f] \u00a7a\u53cc\u500d\u89e6\u53d1!");
 		}
 		return true;
 	}
