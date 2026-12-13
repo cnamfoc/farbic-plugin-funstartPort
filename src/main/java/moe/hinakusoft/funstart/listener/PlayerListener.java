@@ -182,6 +182,15 @@ public final class PlayerListener {
 				}
 			}
 			session.lastPosition = current;
+			FunstartMod.PendingWarp pendingWarp = FunstartMod.getInstance().getPendingWarps().get(player.getUUID());
+			if (pendingWarp != null && pendingWarp.level() == player.level()
+				&& pendingWarp.position().distanceToSqr(current) >= 25.0) {
+				FunstartMod.getInstance().getPendingWarps().remove(player.getUUID());
+				if (FunstartMod.getInstance().removePendingChatAction(player.getUUID(),
+					FunstartMod.PendingChatType.ADD_WARP) != null) {
+					player.sendSystemMessage(Text.legacy("\u00a7c\u5df2\u53d6\u6d88\u521b\u5efa\u4f20\u9001\u70b9 (\u79fb\u52a8\u8ddd\u79bb\u8fc7\u8fdc)"));
+				}
+			}
 			autoFix(player, data, now);
 		}
 	}

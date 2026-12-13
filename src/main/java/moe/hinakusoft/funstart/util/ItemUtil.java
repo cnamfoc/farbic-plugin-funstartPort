@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.ResolvableProfile;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -76,6 +77,18 @@ public final class ItemUtil {
 	public static List<Component> lore(ItemStack stack) {
 		ItemLore lore = stack.get(DataComponents.LORE);
 		return lore == null ? new ArrayList<>() : new ArrayList<>(lore.lines());
+	}
+
+	public static ItemStack playerHead(net.minecraft.server.level.ServerPlayer player, String name, List<String> lore) {
+		ItemStack head = new ItemStack(Items.PLAYER_HEAD);
+		head.set(DataComponents.PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
+		return named(head, name, lore);
+	}
+
+	public static ItemStack playerHead(java.util.UUID uuid, String name, List<String> lore) {
+		ItemStack head = new ItemStack(Items.PLAYER_HEAD);
+		head.set(DataComponents.PROFILE, ResolvableProfile.createUnresolved(uuid));
+		return named(head, name, lore);
 	}
 
 	public static ItemStack appendLore(ItemStack stack, List<String> lines) {

@@ -26,7 +26,9 @@ public class FunstartMenu extends ChestMenu {
 			try {
 				view.onClick(slotId, button, input);
 			} finally {
-				broadcastFullState();
+				if (player.containerMenu == this) {
+					broadcastFullState();
+				}
 			}
 			return;
 		}

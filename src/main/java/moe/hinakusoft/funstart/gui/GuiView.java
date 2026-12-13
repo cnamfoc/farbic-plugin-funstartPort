@@ -23,7 +23,6 @@ public abstract class GuiView {
 		this.player = player;
 		this.rows = Math.max(1, Math.min(6, rows));
 		this.container = new SimpleContainer(this.rows * 9);
-		build();
 	}
 
 	protected abstract Component title();
@@ -34,6 +33,7 @@ public abstract class GuiView {
 	}
 
 	public void open() {
+		build();
 		if (player.containerMenu != player.inventoryMenu) {
 			player.closeContainer();
 		}
