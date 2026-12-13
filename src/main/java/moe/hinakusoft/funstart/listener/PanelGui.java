@@ -89,6 +89,12 @@ public final class PanelGui {
 				"\u00a76\u00a7l\u5e02\u573a", "\u00a77\u6d4f\u89c8\u670d\u52a1\u5668\u5546\u5e97\u4e0e\u73a9\u5bb6\u5e02\u573a", "\u00a77\u8d2d\u4e70/\u51fa\u552e\u7269\u54c1"));
 
 			FunstartMod mod = FunstartMod.getInstance();
+			if (moe.hinakusoft.funstart.manager.ClaimManager.isOp(player)) {
+				set(9, feature(FeatureFlag.ADMIN, Items.REDSTONE_BLOCK, false,
+					"\u00a74\u00a7l\u7ba1\u7406\u9762\u677f", "\u00a77\u8e22\u51fa\u73a9\u5bb6 / \u5207\u6362\u6a21\u5f0f", "\u00a77\u514d\u8d39\u4f20\u9001 / TPA / TPAH"));
+				set(17, feature(FeatureFlag.PRANK, Items.TNT, false,
+					"\u00a75\u00a7l\u6076\u641e\u9762\u677f", "\u00a77\u9690\u8eab / \u95ea\u7535 / \u7206\u70b8", "\u00a77\u79fb\u52a8\u7269\u54c1\u680f"));
+			}
 			if (mod.getMarketManager().hasPendingRewards(player.getUUID())) {
 				set(18, ItemUtil.named(Items.CHEST, "\u00a76\u00a7l\u9886\u53d6\u5956\u52b1",
 					"\u00a77\u4f60\u6709\u5f85\u9886\u53d6\u7684\u5e02\u573a\u6536\u76ca", "\u00a7a\u70b9\u51fb\u9886\u53d6"));
@@ -132,6 +138,16 @@ public final class PanelGui {
 				case 8 -> {
 					if (require(player, FeatureFlag.MARKET)) {
 						MarketGui.openMarket(player);
+					}
+				}
+				case 9 -> {
+					if (moe.hinakusoft.funstart.manager.ClaimManager.isOp(player) && require(player, FeatureFlag.ADMIN)) {
+						AdminGui.openMain(player);
+					}
+				}
+				case 17 -> {
+					if (moe.hinakusoft.funstart.manager.ClaimManager.isOp(player) && require(player, FeatureFlag.PRANK)) {
+						PrankGui.openMain(player);
 					}
 				}
 				case 18 -> MarketGui.openClaim(player);

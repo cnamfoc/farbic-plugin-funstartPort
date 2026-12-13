@@ -2,6 +2,7 @@ package moe.hinakusoft.funstart.listener;
 
 import moe.hinakusoft.funstart.FunstartMod;
 import moe.hinakusoft.funstart.FunstartMod.PendingChatAction;
+import moe.hinakusoft.funstart.FunstartMod.PendingChatType;
 import moe.hinakusoft.funstart.FunstartMod.TpaResponseData;
 import moe.hinakusoft.funstart.manager.TpaManager;
 import moe.hinakusoft.funstart.util.Text;
@@ -23,6 +24,10 @@ public final class ChatListener {
 		FunstartMod mod = FunstartMod.getInstance();
 		PendingChatAction action = mod.removePendingChatAction(player.getUUID());
 		if (action == null) {
+			if ((text.equals("1") || text.equals("2")) && mod.getClaimManager().hasActiveSession(player.getUUID())) {
+				mod.getClaimManager().handleClaimChat(player, text);
+				return false;
+			}
 			return true;
 		}
 		switch (action.type) {
@@ -36,6 +41,12 @@ public final class ChatListener {
 			case DISENCHANT_CONFIRM -> handleDisenchantConfirm(player, text);
 			case ALL_FIX_CONFIRM -> handleAllFix(mod, player, text);
 			case BANK_AMOUNT -> handleBankAmount(mod, player, text, action);
+			case DATA_EDIT_CONFIRM -> handleDataEditor(player, text);
+			case NBT_EDIT_CONFIRM -> handleNbtEditor(player, text);
+			case NBT_ADD_KEY -> handleNbtKey(mod, player, text);
+			case NBT_ADD_VALUE -> handleNbtValue(mod, player, text);
+			case ADMIN_SPAWN_RADIUS_X -> handleSpawnRadius(mod, player, text, true);
+			case ADMIN_SPAWN_RADIUS_Z -> handleSpawnRadius(mod, player, text, false);
 			default -> player.sendSystemMessage(Text.legacy("\u00a7c\u8be5\u64cd\u4f5c\u5c1a\u672a\u5f00\u653e"));
 		}
 		return false;
@@ -172,6 +183,83 @@ public final class ChatListener {
 			return;
 		}
 		BankGui.handleAmount(player, text, target);
+	}
+
+	private static void handleDataEditor(ServerPlayer player, String text) {
+		if (!text.equalsIgnoreCase("f")) {
+			player.sendSystemMessage(Text.legacy("\u00a7c\u8bf7\u8f93\u5165 \u00a7ef \u00a7c\u4ee5\u786e\u8ba4\u6570\u636e\u4fee\u6539"));
+			return;
+		}
+		if (player.getMainHandItem().isEmpty()) {
+			player.sendSystemMessage(Text.legacy("\u00a7c\u8bf7\u624b\u6301\u8981\u4fee\u6539\u7684\u7269\u54c1"));
+			return;
+		}
+		DataEditGui.open(player);
+	}
+
+	private static void handleNbtEditor(ServerPlayer player, String text) {
+		if (!text.equalsIgnoreCase("f")) {
+			player.sendSystemMessage(Text.legacy("\u00a7c\u8bf7\u8f93\u5165 \u00a7ef \u00a7c\u4ee5\u786e\u8ba4NBT\u4fee\u6539"));
+			return;
+		}
+		if (player.getMainHandItem().isEmpty()) {
+			player.sendSystemMessage(Text.legacy("\u00a7c\u8bf7\u624b\u6301\u8981\u4fee\u6539\u7684\u7269\u54c1"));
+			return;
+		}
+		NbtEditGui.open(player);
+	}
+
+	private static void handleNbtKey(FunstartMod mod, ServerPlayer player, String text) {
+		if (!text.matches("[a-zA-Z0-9_]{1,32}")) {
+			player.sendSystemMessage(Text.legacy("\u00a7c\u6807\u7b7e\u540d\u5fc5\u987b\u4e3a1-32\u4e2a\u5b57\u6bcd\u6570\u5b57\u6216\u4e0b\u5212\u7ebf"));
+			return;
+		}
+		NbtEditGui.pendingKeys().put(player.getUUID(), text);
+		mod.addPendingChatAction(player.getUUID(), PendingChatType.NBT_ADD_VALUE, null);
+		player.sendSystemMessage(Text.legacy("\u00a7b[NBT] \u00a7a\u8bf7\u8f93\u5165\u6807\u7b7e\u503c (\u6587\u672c):"));
+		player.sendSystemMessage(Text.legacy("\u00a77\u8f93\u5165\u4efb\u610f\u5185\u5bb9\u4f5c\u4e3a\u503c, \u8f93\u5165 \u00a7ec \u00a77\u53d6\u6d88"));
+	}
+
+	private static void handleNbtValue(FunstartMod mod, ServerPlayer player, String text) {
+		if (text.equalsIgnoreCase("c")) {
+			NbtEditGui.pendingKeys().remove(player.getUUID());
+			player.sendSystemMessage(Text.legacy("\u00a7b[NBT] \u00a7c\u5df2\u53d6\u6d88\u6dfb\u52a0\u6807\u7b7e"));
+			return;
+		}
+		String key = NbtEditGui.pendingKeys().remove(player.getUUID());
+		if (key == null) {
+			player.sendSystemMessage(Text.legacy("\u00a7c\u64cd\u4f5c\u5df2\u5931\u6548, \u8bf7\u91cd\u65b0\u5f00\u59cb"));
+			return;
+		}
+		var held = player.getMainHandItem();
+		if (held.isEmpty()) {
+			player.sendSystemMessage(Text.legacy("\u00a7c\u624b\u6301\u7269\u54c1\u4e0d\u80fd\u4e3a\u7a7a"));
+			return;
+		}
+		NbtEditGui.addTag(held, key, text.trim());
+		player.containerMenu.broadcastChanges();
+		player.sendSystemMessage(Text.legacy("\u00a7b[NBT] \u00a7a\u5df2\u6dfb\u52a0\u6807\u7b7e: \u00a7e" + key + " \u00a77= \u00a7f" + text.trim()));
+		NbtEditGui.open(player);
+	}
+
+	private static void handleSpawnRadius(FunstartMod mod, ServerPlayer player, String text, boolean xAxis) {
+		int value;
+		try {
+			value = Integer.parseInt(text.trim());
+			if (value < 0) {
+				throw new NumberFormatException();
+			}
+		} catch (NumberFormatException e) {
+			player.sendSystemMessage(Text.legacy("\u00a7c\u8bf7\u8f93\u5165\u4e00\u4e2a\u975e\u8d1f\u6574\u6570"));
+			return;
+		}
+		if (xAxis) {
+			mod.getServerSettings().setSpawnRadiusX(value);
+			player.sendSystemMessage(Text.legacy("\u00a76[\u8bbe\u7f6e] \u00a7a\u51fa\u751f\u70b9X\u534a\u5f84\u5df2\u8bbe\u4e3a \u00a7e" + value + " \u00a7a\u683c"));
+		} else {
+			mod.getServerSettings().setSpawnRadiusZ(value);
+			player.sendSystemMessage(Text.legacy("\u00a76[\u8bbe\u7f6e] \u00a7a\u51fa\u751f\u70b9Z\u534a\u5f84\u5df2\u8bbe\u4e3a \u00a7e" + value + " \u00a7a\u683c"));
+		}
 	}
 
 	private static void handleAddWarp(FunstartMod mod, ServerPlayer player, String text) {
