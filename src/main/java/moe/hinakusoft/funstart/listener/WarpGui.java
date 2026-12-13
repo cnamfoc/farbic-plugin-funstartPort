@@ -3,6 +3,7 @@ package moe.hinakusoft.funstart.listener;
 import moe.hinakusoft.funstart.FunstartMod;
 import moe.hinakusoft.funstart.gui.GuiView;
 import moe.hinakusoft.funstart.manager.WarpManager;
+import moe.hinakusoft.funstart.model.ClaimRegion;
 import moe.hinakusoft.funstart.model.PlayerData;
 import moe.hinakusoft.funstart.model.WarpPoint;
 import moe.hinakusoft.funstart.util.ItemUtil;
@@ -106,6 +107,21 @@ public final class WarpGui {
 		return String.format("%.1f \u00a77\u5343\u7c73", value / 1000.0);
 	}
 
+	private static boolean nearClaim(ServerLevel level, int x, int z) {
+		String dimension = level.dimension().identifier().toString();
+		for (ClaimRegion claim : FunstartMod.getInstance().getClaimManager().getAllClaims()) {
+			if (!dimension.equals(claim.getDimension())) {
+				continue;
+			}
+			double cx = (claim.getX1() + claim.getX2()) / 2.0;
+			double cz = (claim.getZ1() + claim.getZ2()) / 2.0;
+			if (Math.abs(x - cx) < 5 * 16 || Math.abs(z - cz) < 5 * 16) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private static void teleport(ServerPlayer player, WarpPoint warp) {
 		FunstartMod mod = FunstartMod.getInstance();
 		ServerLevel level = TeleportUtil.level(warp.getDimension());
@@ -150,6 +166,9 @@ public final class WarpGui {
 			if (level.getChunkSource().hasChunk(x >> 4, z >> 4)) {
 				continue;
 			}
+			if (nearClaim(level, x, z)) {
+				continue;
+			}
 			int height = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
 			if (height < minY || height > maxY) {
 				continue;
@@ -164,6 +183,9 @@ public final class WarpGui {
 			for (int attempt = 0; attempt < 200 && target == null; attempt++) {
 				int x = ThreadLocalRandom.current().nextInt(-radius, radius);
 				int z = ThreadLocalRandom.current().nextInt(-radius, radius);
+				if (nearClaim(level, x, z)) {
+					continue;
+				}
 				int height = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
 				if (height < minY || height > maxY) {
 					continue;
@@ -241,11 +263,16 @@ public final class WarpGui {
 
 		private TeleportListView(ServerPlayer player, int page, boolean deleteMode) {
 			super(player, 6);
-			int totalPages = Math.max(1, (FunstartMod.getInstance().getWarpManager()
-				.getAvailableWarps(player).size() + PAGE_SIZE - 1) / PAGE_SIZE);
+			this.warps = new ArrayList<>();
+			ClaimRegion claim = FunstartMod.getInstance().getClaimManager().getClaimByOwner(player.getUUID());
+			if (claim != null) {
+				warps.add(new WarpPoint("__claim__", "\u00a7d\u6211\u7684\u9886\u5730", player.getUUID(), claim.getDimension(),
+					(claim.getX1() + claim.getX2()) / 2.0, claim.getY1(), (claim.getZ1() + claim.getZ2()) / 2.0, 0f, 0f));
+			}
+			warps.addAll(FunstartMod.getInstance().getWarpManager().getAvailableWarps(player));
+			int totalPages = Math.max(1, (warps.size() + PAGE_SIZE - 1) / PAGE_SIZE);
 			this.page = Math.max(0, Math.min(page, totalPages - 1));
 			this.deleteMode = deleteMode;
-			this.warps = FunstartMod.getInstance().getWarpManager().getAvailableWarps(player);
 		}
 
 		@Override
@@ -261,16 +288,17 @@ public final class WarpGui {
 			int start = page * PAGE_SIZE;
 			for (int slot = 0; slot < PAGE_SIZE && start + slot < warps.size(); slot++) {
 				WarpPoint warp = warps.get(start + slot);
-				boolean shared = !warp.getOwner().equals(player.getUUID());
-				ItemStack item = warpIcon(warp);
+				boolean claimEntry = warp.getId().equals("__claim__");
+				boolean shared = !claimEntry && !warp.getOwner().equals(player.getUUID());
+				ItemStack item = claimEntry ? ItemUtil.make(Items.CHEST) : warpIcon(warp);
 				List<String> lore = new ArrayList<>();
 				if (deleteMode) {
-					lore.add("\u00a7c\u00a7l\u70b9\u51fb\u5220\u9664\u6b64\u4f20\u9001\u70b9");
+					lore.add(claimEntry ? "\u00a7e\u8bf7\u5728\u9886\u5730\u7ba1\u7406\u754c\u9762\u5220\u9664\u9886\u5730" : "\u00a7c\u00a7l\u70b9\u51fb\u5220\u9664\u6b64\u4f20\u9001\u70b9");
 				} else {
 					lore.add("\u00a77\u4e16\u754c: \u00a7f" + dimensionName(warp.getDimension()));
 					lore.add("\u00a77\u5750\u6807: \u00a7f" + (int) warp.getX() + ", " + (int) warp.getY() + ", " + (int) warp.getZ());
 					lore.add("\u00a77\u8ddd\u79bb: \u00a7f" + distance(player, warp));
-					lore.add("\u00a7e\u4f20\u9001: " + PlayerData.fmt(cost(player, warp)) + " \u70b9");
+					lore.add(claimEntry ? "\u00a7a\u514d\u8d39\u4f20\u9001" : "\u00a7e\u4f20\u9001: " + PlayerData.fmt(cost(player, warp)) + " \u70b9");
 				}
 				if (shared) {
 					lore.add("\u00a77\u5206\u4eab\u8005: \u00a7b" + PlayerNames.name(warp.getOwner()));
@@ -326,7 +354,26 @@ public final class WarpGui {
 				return;
 			}
 			WarpPoint warp = warps.get(index);
+			boolean claimEntry = warp.getId().equals("__claim__");
 			boolean own = warp.getOwner().equals(player.getUUID());
+			if (claimEntry) {
+				if (deleteMode) {
+					player.sendSystemMessage(Text.legacy("\u00a7c\u8bf7\u5728\u9886\u5730\u7ba1\u7406\u754c\u9762\u5220\u9664\u9886\u5730"));
+				} else {
+					ServerLevel level = TeleportUtil.level(warp.getDimension());
+					if (level == null) {
+						player.sendSystemMessage(Text.legacy("\u00a7c\u9886\u5730\u6240\u5728\u4e16\u754c\u4e0d\u53ef\u7528"));
+						return;
+					}
+					player.closeContainer();
+					if (TeleportUtil.teleport(player, level, warp.getX(), warp.getY(), warp.getZ(), player.getYRot(), player.getXRot())) {
+						player.sendSystemMessage(Text.legacy("\u00a7e[Funstart] \u00a7a\u5df2\u4f20\u9001\u5230\u9886\u5730, \u00a7a\u514d\u8d39"));
+					} else {
+						player.sendSystemMessage(Text.legacy("\u00a7c\u4f20\u9001\u5931\u8d25"));
+					}
+				}
+				return;
+			}
 			if (deleteMode) {
 				FunstartMod mod = FunstartMod.getInstance();
 				if (!own) {

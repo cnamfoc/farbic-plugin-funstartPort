@@ -1,7 +1,11 @@
 package moe.hinakusoft.funstart;
 
 import moe.hinakusoft.funstart.listener.ChatListener;
+import moe.hinakusoft.funstart.listener.ClaimListener;
 import moe.hinakusoft.funstart.listener.PlayerListener;
+import moe.hinakusoft.funstart.listener.ProtectionListener;
+import moe.hinakusoft.funstart.manager.ClaimManager;
+import moe.hinakusoft.funstart.manager.ClaimParticleManager;
 import moe.hinakusoft.funstart.manager.FSTActionBar;
 import moe.hinakusoft.funstart.manager.FeatureConfig;
 import moe.hinakusoft.funstart.manager.PlayerDataManager;
@@ -47,6 +51,8 @@ public class FunstartMod implements ModInitializer {
 	private FSTActionBar actionBar;
 	private TpaManager tpaManager;
 	private WarpManager warpManager;
+	private ClaimManager claimManager;
+	private ClaimParticleManager claimParticleManager;
 
 	private final Map<UUID, PendingChatAction> pendingChatActions = new ConcurrentHashMap<>();
 	private final Map<UUID, PendingWarp> pendingWarps = new ConcurrentHashMap<>();
@@ -74,12 +80,16 @@ public class FunstartMod implements ModInitializer {
 		actionBar = new FSTActionBar();
 		tpaManager = new TpaManager();
 		warpManager = new WarpManager(dataDirectory());
+		claimManager = new ClaimManager(dataDirectory());
+		claimParticleManager = new ClaimParticleManager();
 
 		ServerLifecycleEvents.SERVER_STARTING.register(this::onServerStarting);
 		ServerLifecycleEvents.SERVER_STOPPING.register(this::onServerStopping);
 		ServerTickEvents.END_SERVER_TICK.register(TickScheduler::tick);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, srv) -> PlayerListener.onJoin(handler.getPlayer()));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, srv) -> onDisconnect(handler.getPlayer()));
+		ClaimListener.registerEvents();
+		ProtectionListener.registerEvents();
 		PlayerListener.registerEvents();
 		ChatListener.registerEvents();
 
@@ -91,12 +101,15 @@ public class FunstartMod implements ModInitializer {
 		TickScheduler.bind(minecraftServer);
 		actionBar.start();
 		warpManager.startCleanup();
+		claimParticleManager.start();
+		ClaimListener.startTasks();
 		PlayerListener.startTasks();
 	}
 
 	private void onServerStopping(MinecraftServer minecraftServer) {
 		playerDataManager.saveAll();
 		rankManager.saveAll();
+		claimManager.save();
 		actionBar.clear();
 		pendingChatActions.clear();
 		pendingWarps.clear();
@@ -108,6 +121,7 @@ public class FunstartMod implements ModInitializer {
 		PlayerListener.onDisconnect(player);
 		removePendingChatAction(player.getUUID());
 		pendingWarps.remove(player.getUUID());
+		ClaimListener.onQuit(player.getUUID());
 		UUID uuid = player.getUUID();
 		for (TpaManager.TpaRequest request : tpaManager.onQuit(player)) {
 			UUID other = request.getRequester().equals(uuid) ? request.getTarget() : request.getRequester();
@@ -232,6 +246,14 @@ public class FunstartMod implements ModInitializer {
 
 	public WarpManager getWarpManager() {
 		return warpManager;
+	}
+
+	public ClaimManager getClaimManager() {
+		return claimManager;
+	}
+
+	public ClaimParticleManager getClaimParticleManager() {
+		return claimParticleManager;
 	}
 
 	public Map<UUID, PendingWarp> getPendingWarps() {

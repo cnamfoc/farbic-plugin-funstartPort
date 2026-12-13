@@ -61,6 +61,19 @@ public final class ChatListener {
 		TpaGui.accept(mod, player, requester, request.getType());
 	}
 
+	private static void handleAddTrusted(FunstartMod mod, ServerPlayer player, String text) {
+		ServerPlayer target = mod.server().getPlayerList().getPlayerByName(text.trim());
+		if (target == null || target == player) {
+			player.sendSystemMessage(Text.legacy("\u00a7c\u672a\u627e\u5230\u5728\u7ebf\u73a9\u5bb6: \u00a7e" + text.trim()));
+			return;
+		}
+		if (mod.getClaimManager().addTrusted(player.getUUID(), target.getUUID())) {
+			player.sendSystemMessage(Text.legacy("\u00a7e[Funstart] \u00a7a\u5df2\u5c06 \u00a7b" + target.getGameProfile().name() + " \u00a7a\u6dfb\u52a0\u4e3a\u9886\u5730\u4fe1\u4efb\u4eba"));
+			target.sendSystemMessage(Text.legacy("\u00a7e[Funstart] \u00a7b" + player.getGameProfile().name() + " \u00a7a\u5c06\u4f60\u6dfb\u52a0\u4e3a\u9886\u5730\u4fe1\u4efb\u4eba"));
+		} else {
+			player.sendSystemMessage(Text.legacy("\u00a7c\u6dfb\u52a0\u4fe1\u4efb\u4eba\u5931\u8d25 (\u53ef\u80fd\u4f60\u6ca1\u6709\u9886\u5730\u6216\u5df2\u5728\u4fe1\u4efb\u5217\u8868\u4e2d)"));
+		}
+	}
 	private static void handleAddWarp(FunstartMod mod, ServerPlayer player, String text) {
 		if (text.length() < 1 || text.length() > 20) {
 			player.sendSystemMessage(Text.legacy("\u00a7c\u540d\u79f0\u957f\u5ea6\u9700\u57281-20\u5b57\u4e4b\u95f4"));
