@@ -62,6 +62,7 @@ public class FunstartMod implements ModInitializer {
 		ServerTickEvents.END_SERVER_TICK.register(TickScheduler::tick);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, srv) -> PlayerListener.onJoin(handler.getPlayer()));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, srv) -> PlayerListener.onDisconnect(handler.getPlayer()));
+		PlayerListener.registerEvents();
 
 		LOGGER.info("Funstart initialized (target Minecraft 26.3)");
 	}
@@ -70,6 +71,7 @@ public class FunstartMod implements ModInitializer {
 		server = minecraftServer;
 		TickScheduler.bind(minecraftServer);
 		actionBar.start();
+		PlayerListener.startTasks();
 	}
 
 	private void onServerStopping(MinecraftServer minecraftServer) {
