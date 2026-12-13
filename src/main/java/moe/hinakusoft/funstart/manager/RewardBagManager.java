@@ -41,7 +41,6 @@ public class RewardBagManager {
 
 	public RewardBagManager(Path dataDirectory) {
 		file = dataDirectory.resolve("reward-bags.json");
-		defineBags();
 		Map<String, ClaimRecord> loaded = JsonStore.read(file, new com.google.gson.reflect.TypeToken<Map<String, ClaimRecord>>() {
 		}.getType());
 		if (loaded != null) {
@@ -54,7 +53,10 @@ public class RewardBagManager {
 		}
 	}
 
-	private void defineBags() {
+	private void ensureBags() {
+		if (!bags.isEmpty()) {
+			return;
+		}
 		bags.put("firstReward", new RewardBag("firstReward", "\u65b0\u624b\u793c\u5305",
 			List.of(
 				new ItemStack(Items.COPPER_INGOT, 3),
@@ -74,6 +76,7 @@ public class RewardBagManager {
 	}
 
 	public RewardBag getBag(String id) {
+		ensureBags();
 		return bags.get(id);
 	}
 
@@ -83,6 +86,7 @@ public class RewardBagManager {
 	}
 
 	public ClaimResult claim(ServerPlayer player, String bagId) {
+		ensureBags();
 		RewardBag bag = bags.get(bagId);
 		if (bag == null) {
 			return ClaimResult.NOT_FOUND;

@@ -178,11 +178,15 @@ public class MarketManager {
 		return pendingItems.getOrDefault(playerId, List.of()).size();
 	}
 
-	public String getMarketPriceInfo(String snbt) {
+	public static String itemKey(ItemStackData data) {
+		return ItemUtil.key(data.toItemStack());
+	}
+
+	public String getMarketPriceInfo(String key) {
 		double total = 0;
 		int count = 0;
 		for (MarketItem item : items) {
-			if (item.getItemData().getSnbt().equals(snbt) && item.getStock() > 0) {
+			if (itemKey(item.getItemData()).equals(key) && item.getStock() > 0) {
 				total += item.getCurrentPrice();
 				count++;
 			}
@@ -193,12 +197,12 @@ public class MarketManager {
 		return String.format("\u00a77\u5e02\u573a\u5747\u4ef7: \u00a7e%.1f \u00a77\u70b9\u6570", total / count);
 	}
 
-	public double getLastTradePrice(String snbt) {
-		return lastTradePrice.getOrDefault(snbt, -1.0);
+	public double getLastTradePrice(String key) {
+		return lastTradePrice.getOrDefault(key, -1.0);
 	}
 
-	public void recordTrade(String snbt, double price) {
-		lastTradePrice.put(snbt, price);
+	public void recordTrade(String key, double price) {
+		lastTradePrice.put(key, price);
 	}
 
 	public void delistPlayerListing(MarketItem item) {

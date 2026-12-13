@@ -38,16 +38,12 @@ public final class DailyTaskGui {
 
 		@Override
 		protected void build() {
-			for (int i = 0; i < 3; i++) {
+			for (int i = 0; i < DailyTaskManager.TASKS.size(); i++) {
 				DailyTaskManager.TaskDef task = DailyTaskManager.TASKS.get(i);
 				int progress = data.getTaskProgress()[i];
 				boolean completed = data.getTaskCompleted()[i];
 				int target = task.target();
-				Item icon = switch (i) {
-					case 0 -> Items.DIAMOND_PICKAXE;
-					case 1 -> Items.ZOMBIE_HEAD;
-					default -> Items.EXPERIENCE_BOTTLE;
-				};
+				Item icon = i == 0 ? Items.DIAMOND_PICKAXE : Items.ZOMBIE_HEAD;
 				double percent = (double) progress / target * 100;
 				String bar = bar(percent, 20);
 				set(i, ItemUtil.named(completed ? Items.SUNFLOWER : icon,
@@ -64,7 +60,7 @@ public final class DailyTaskGui {
 
 		@Override
 		public void onClick(int slot, int button, ContainerInput input) {
-			if (slot < 0 || slot >= 3) {
+			if (slot < 0 || slot >= DailyTaskManager.TASKS.size()) {
 				return;
 			}
 			DailyTaskManager.checkAndReset(data);

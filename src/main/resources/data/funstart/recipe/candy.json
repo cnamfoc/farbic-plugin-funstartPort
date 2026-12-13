@@ -22,9 +22,7 @@
         }
       ],
       "minecraft:enchantments": {
-        "levels": {
-          "minecraft:mending": 1
-        }
+        "minecraft:mending": 1
       },
       "minecraft:custom_data": {
         "funstart:fst_food": true,

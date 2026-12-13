@@ -16,9 +16,23 @@ public abstract class FireBlockMixin {
 	private void funstart$blockClaimFire(Level level, BlockPos pos, int spreadFactor, RandomSource random,
 										 int currentAge, CallbackInfo ci) {
 		FunstartMod mod = FunstartMod.getInstance();
-		if (mod != null && mod.getClaimManager() != null && mod.getClaimManager().getClaimAt(
-			level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ()) != null) {
+		if (mod == null || mod.getClaimManager() == null) {
+			return;
+		}
+		String dimension = level.dimension().identifier().toString();
+		if (mod.getClaimManager().getClaimAt(dimension, pos.getX(), pos.getY(), pos.getZ()) != null
+			|| adjacentClaim(mod, dimension, pos)) {
 			ci.cancel();
 		}
+	}
+
+	private static boolean adjacentClaim(FunstartMod mod, String dimension, BlockPos pos) {
+		for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.values()) {
+			BlockPos adjacent = pos.relative(direction);
+			if (mod.getClaimManager().getClaimAt(dimension, adjacent.getX(), adjacent.getY(), adjacent.getZ()) != null) {
+				return true;
+			}
+		}
+		return false;
 	}
 }

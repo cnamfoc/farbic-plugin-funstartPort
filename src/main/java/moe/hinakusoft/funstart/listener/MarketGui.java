@@ -76,7 +76,7 @@ public final class MarketGui {
 				return;
 			}
 			session.item = held.copyWithCount(quantity);
-			session.snbt = ItemUtil.encode(held);
+			session.snbt = ItemUtil.key(held);
 			session.quantity = quantity;
 			session.step = 1;
 			player.sendSystemMessage(Text.legacy(FunstartMod.getInstance().getMarketManager().getMarketPriceInfo(session.snbt)));
@@ -315,6 +315,7 @@ public final class MarketGui {
 				case 48 -> openClaim(player);
 				case 49 -> {
 					player.closeContainer();
+					LISTING_SESSIONS.remove(player.getUUID());
 					FunstartMod.getInstance().addPendingChatAction(player.getUUID(), PendingChatType.MARKET_LIST_QTY, null, 600L);
 					player.sendSystemMessage(Text.legacy("\u00a76[\u5e02\u573a] \u8bf7\u8f93\u5165\u4e0a\u67b6\u6570\u91cf:"));
 				}
@@ -500,7 +501,7 @@ public final class MarketGui {
 		giveItem(player, bought);
 		item.setStock(item.getStock() - quantity);
 		item.setSoldQuantity(item.getSoldQuantity() + quantity);
-		String snbt = item.getItemData().getSnbt();
+		String snbt = MarketManager.itemKey(item.getItemData());
 		manager.recordTrade(snbt, item.getCurrentPrice());
 
 		if (item.getType() == MarketItem.Type.PLAYER_LISTING) {

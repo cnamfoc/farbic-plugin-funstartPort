@@ -172,7 +172,7 @@ public class FunstartMod implements ModInitializer {
 		pendingWarps.remove(player.getUUID());
 		ClaimListener.onQuit(player.getUUID());
 		MarketGui.cleanup(player.getUUID());
-		PrankGui.cleanup(player.getUUID());
+		PrankGui.cleanup(player);
 		UUID uuid = player.getUUID();
 		for (TpaManager.TpaRequest request : tpaManager.onQuit(player)) {
 			UUID other = request.getRequester().equals(uuid) ? request.getTarget() : request.getRequester();

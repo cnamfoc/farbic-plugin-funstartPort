@@ -156,6 +156,13 @@ public final class ItemUtil {
 		return stack.getHoverName().getString();
 	}
 
+	public static String key(ItemStack stack) {
+		if (isEmpty(stack)) {
+			return "";
+		}
+		return encode(stack.copyWithCount(1));
+	}
+
 	public static String encode(ItemStack stack) {
 		if (isEmpty(stack)) {
 			return "";

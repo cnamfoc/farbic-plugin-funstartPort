@@ -22,15 +22,13 @@
         "bold": true
       },
       "minecraft:enchantments": {
-        "levels": {
-          "minecraft:sharpness": 10,
-          "minecraft:unbreaking": 10,
-          "minecraft:mending": 1,
-          "minecraft:silk_touch": 1,
-          "minecraft:efficiency": 6,
-          "minecraft:smite": 6,
-          "minecraft:bane_of_arthropods": 6
-        }
+        "minecraft:sharpness": 10,
+        "minecraft:unbreaking": 10,
+        "minecraft:mending": 1,
+        "minecraft:silk_touch": 1,
+        "minecraft:efficiency": 6,
+        "minecraft:smite": 6,
+        "minecraft:bane_of_arthropods": 6
       },
       "minecraft:custom_data": {
         "funstart:ce_shiki_natsume": 3

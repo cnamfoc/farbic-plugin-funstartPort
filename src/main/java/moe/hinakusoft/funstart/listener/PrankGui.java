@@ -50,8 +50,10 @@ public final class PrankGui {
 		});
 	}
 
-	public static void cleanup(UUID uuid) {
-		INVISIBLE.remove(uuid);
+	public static void cleanup(ServerPlayer player) {
+		if (INVISIBLE.remove(player.getUUID())) {
+			player.removeEffect(MobEffects.INVISIBILITY);
+		}
 	}
 
 	public static void openMain(ServerPlayer player) {

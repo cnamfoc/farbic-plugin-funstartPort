@@ -9,8 +9,7 @@ import java.util.List;
 public final class DailyTaskManager {
 	public static final List<TaskDef> TASKS = List.of(
 		new TaskDef("\u6316\u6398\u65b9\u5757", "\u6316\u6398\u6307\u5b9a\u6570\u91cf\u7684\u65b9\u5757", 300, 30.0),
-		new TaskDef("\u51fb\u6740\u751f\u7269", "\u51fb\u6740\u6307\u5b9a\u6570\u91cf\u7684\u751f\u7269", 15, 25.0),
-		new TaskDef("\u5df2\u5f03\u7528", "Unknown", 0, 0.0)
+		new TaskDef("\u51fb\u6740\u751f\u7269", "\u51fb\u6740\u6307\u5b9a\u6570\u91cf\u7684\u751f\u7269", 15, 25.0)
 	);
 
 	private static final SimpleDateFormat DATE_FMT = new SimpleDateFormat("yyyy-MM-dd");
